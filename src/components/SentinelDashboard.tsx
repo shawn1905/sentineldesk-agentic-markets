@@ -55,9 +55,11 @@ interface StatusPayload {
   };
   uniswapV4: {
     chain: string;
+    latestBlock?: string;
     baseSepoliaEthBalance: string;
     baseSepoliaUsdcBalance: string;
     routingArchitecture: string;
+    permit2SampleCalldata?: string;
     contracts: Record<string, { address: string; deployed: boolean }>;
   };
   hedera: {
@@ -111,6 +113,25 @@ export default function SentinelDashboard() {
   const [targetToken, setTargetToken] = useState("WETH");
   const [running, setRunning] = useState(false);
   const [cycleReport, setCycleReport] = useState<CycleReport | null>(null);
+  const [connectedWallet, setConnectedWallet] = useState<string | null>(null);
+  const [walletMsg, setWalletMsg] = useState<string>("");
+
+  async function handleConnectWallet() {
+    const eth = (window as unknown as { ethereum?: { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> } }).ethereum;
+    if (!eth) {
+      setWalletMsg("No injected EIP-1193 wallet found (install MetaMask or Rabby).");
+      return;
+    }
+    try {
+      const accounts = (await eth.request({ method: "eth_requestAccounts" })) as string[];
+      if (accounts?.[0]) {
+        setConnectedWallet(accounts[0]);
+        setWalletMsg(`Connected ${accounts[0].slice(0, 6)}...${accounts[0].slice(-4)}`);
+      }
+    } catch (e) {
+      setWalletMsg(e instanceof Error ? e.message : "Wallet connection rejected");
+    }
+  }
 
   const loadStatus = useCallback(async () => {
     setLoading(true);
@@ -167,7 +188,14 @@ export default function SentinelDashboard() {
             Autonomous risk-guarded cross-chain trading &amp; paid data market desk with live multi-chain telemetry.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => void handleConnectWallet()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
+          >
+            <Wallet className="h-3.5 w-3.5" />
+            {connectedWallet ? `${connectedWallet.slice(0, 6)}...${connectedWallet.slice(-4)}` : "Connect Wallet"}
+          </button>
           <a
             href="/.well-known/agent-card.json"
             target="_blank"
@@ -186,6 +214,11 @@ export default function SentinelDashboard() {
           </button>
         </div>
       </header>
+      {walletMsg && (
+        <div className="mb-4 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 font-mono text-xs text-slate-300">
+          Wallet: {walletMsg}
+        </div>
+      )}
 
       {/* Live Multi-Chain Wallet Strip */}
       <section className="mb-8 grid gap-4 md:grid-cols-3">
@@ -432,7 +465,12 @@ export default function SentinelDashboard() {
 
         {/* Layer 3: Uniswap v4 */}
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-          <h3 className="text-sm font-semibold text-pink-300">3. Uniswap v4 Execution Stack (Base Sepolia)</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-pink-300">3. Uniswap v4 Execution Stack (Base Sepolia)</h3>
+            {status?.uniswapV4.latestBlock && (
+              <span className="font-mono text-[11px] text-slate-400">Block #{status.uniswapV4.latestBlock}</span>
+            )}
+          </div>
           <p className="mt-1 text-xs text-slate-400">{status?.uniswapV4.routingArchitecture}</p>
           <ul className="mt-3 space-y-1.5 text-xs">
             {status &&
@@ -448,6 +486,11 @@ export default function SentinelDashboard() {
                 </li>
               ))}
           </ul>
+          {status?.uniswapV4.permit2SampleCalldata && (
+            <div className="mt-3 rounded bg-slate-950/80 px-2.5 py-1.5 font-mono text-[11px] text-pink-200/90">
+              Permit2 Approve Calldata: {status.uniswapV4.permit2SampleCalldata.slice(0, 38)}...
+            </div>
+          )}
         </div>
 
         {/* Layer 4: ERC-8004 + Hedera HCS */}
