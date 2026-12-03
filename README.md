@@ -32,6 +32,12 @@
     └─ Anchors SHA-256 decision payloads via @hiero-ledger/sdk HCS TopicCreate & TopicMessageSubmit
 ```
 
+## Verified Live Deployments & On-Chain Proof
+- **Live Web Console (Vercel)**: `https://sentineldesk-agentic-markets.vercel.app`
+- **ERC-8004 Agent Card**: `https://sentineldesk-agentic-markets.vercel.app/.well-known/agent-card.json`
+- **Hedera Testnet HCS Audit Topic**: [`0.0.11719889`](https://hashscan.io/testnet/topic/0.0.11719889) (Anchored Seq #1 TxId: `0.0.11719860@1796337055.090707599`)
+- **Live x402 Signal Provider**: `https://x402-public-domain-signals.x402-zero-proxy-api.workers.dev/`
+
 ## Quick Start
 
 ```bash

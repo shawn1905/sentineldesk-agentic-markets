@@ -518,10 +518,34 @@ export default function SentinelDashboard() {
             <div className="flex justify-between">
               <dt className="text-slate-400">Hedera HCS Audit Topic</dt>
               <dd className="font-mono text-cyan-200">
-                {status?.hedera.hcsTopicId || "Ready for CLI TopicCreate (npm run cycle:live)"}
+                {status?.hedera.hcsTopicId ? (
+                  <a
+                    href={`https://hashscan.io/testnet/topic/${status.hedera.hcsTopicId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-cyan-300 underline hover:text-cyan-200"
+                  >
+                    {status.hedera.hcsTopicId} (HashScan ↗)
+                  </a>
+                ) : (
+                  "Loading..."
+                )}
               </dd>
             </div>
           </dl>
+          {status?.hedera.recentHcsMessages && status.hedera.recentHcsMessages.length > 0 && (
+            <div className="mt-3 space-y-1.5 border-t border-slate-800 pt-2.5">
+              <div className="text-[11px] font-medium text-emerald-300">
+                Live Mirror Node HCS Messages ({status.hedera.recentHcsMessages.length})
+              </div>
+              {status.hedera.recentHcsMessages.slice(0, 3).map((m) => (
+                <div key={m.sequenceNumber} className="rounded bg-slate-950/90 p-2 font-mono text-[11px] text-slate-300">
+                  <span className="text-emerald-400">Seq #{m.sequenceNumber}</span> · {m.consensusTimestamp}
+                  <div className="mt-0.5 truncate text-cyan-200/90">{m.messagePreview}</div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </main>

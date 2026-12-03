@@ -9,7 +9,7 @@ export const SENTINEL_CONFIG = {
     evmRpc: "https://testnet.hashio.io/api",
     mirrorNode: "https://testnet.mirrornode.hedera.com/api/v1",
     explorerBase: "https://hashscan.io/testnet",
-    hcsTopicId: process.env.HEDERA_HCS_TOPIC_ID || null,
+    hcsTopicId: process.env.HEDERA_HCS_TOPIC_ID || "0.0.11719889",
   },
   sepolia: {
     chainId: 11155111,
